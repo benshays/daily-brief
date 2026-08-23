@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+gcp-key.json
+.DS_Store

@@ -1,0 +1,124 @@
+# ---------------------------------------------------------------------------
+# Daily Personal News Brief — configuration
+# Everything here is meant to be edited by hand; no code changes required.
+# ---------------------------------------------------------------------------
+
+# Claude model + reasoning effort for research and script writing.
+# Sonnet is chosen for cost; bump to claude-opus-5 if you want higher quality.
+model: claude-sonnet-5
+effort: medium              # low | medium | high | xhigh | max — script writing
+research_effort: low        # research is retrieval, not reasoning; low is plenty
+max_searches_per_topic: 6   # caps web_search tool calls per topic (cost control).
+                            # Below ~6 topics start hitting the cap and return
+                            # an apology instead of items — don't lower this.
+
+# Stage 1 runs topics concurrently. Raise for speed, lower if you hit
+# rate limits (six search-heavy calls at once can trip tokens-per-minute).
+max_parallel_topics: 3
+request_timeout_seconds: 300  # per HTTP attempt; stage 1 streams, so this is a
+                              # backstop against a hung connection, not a cap on
+                              # how long a topic may legitimately take
+max_retries: 1                # SDK default is 2; retries re-bill input tokens
+
+# Your local timezone. Controls the episode date and "today" in prompts.
+timezone: America/Los_Angeles
+
+# Episode length is variable and driven by how much news there actually is —
+# a heavy day runs long, a quiet day runs short. Measured at ~165 spoken
+# words/minute (from real episodes; the 150 wpm rule of thumb runs short).
+# On a genuinely slow day the script may go BELOW min_words rather than pad.
+min_words: 825             # ~5 minutes
+max_words: 1650            # ~10 minutes
+
+# Google Cloud Text-to-Speech voice.
+#
+# Chirp3-HD is the middle tier: markedly better than WaveNet, and ~5x cheaper
+# than Studio ($30 vs $160 per 1M chars). At ~5-10 min episodes on weekdays
+# only, this runs a couple of dollars a month at most — and free if your
+# account's Chirp3 allowance covers it.
+#
+# NOTE: Chirp3 voices reject any non-zero `pitch` (HTTP 400). tts.py detects
+# that and drops the parameter, but leave pitch at 0.0 here to avoid the
+# wasted probe request. `speaking_rate` IS supported.
+#
+# 30 en-US Chirp3 voices exist. Swap `name` for any of them:
+#   male:   Charon, Algieba, Enceladus, Iapetus, Orus, Rasalgethi, Schedar,
+#           Achird, Algenib, Alnilam, Fenrir, Puck, Sadachbia, Sadaltager,
+#           Umbriel, Zubenelgenubi
+#   female: Aoede, Kore, Leda, Sulafat, Vindemiatrix, Zephyr, Achernar,
+#           Autonoe, Callirrhoe, Despina, Erinome, Gacrux, Laomedeia,
+#           Pulcherrima
+# Browse voices: https://cloud.google.com/text-to-speech/docs/voices
+voice:
+  language_code: en-US
+  name: en-US-Chirp3-HD-Algenib
+  speaking_rate: 1.0        # 0.25–4.0; 1.0 is natural
+  pitch: 0.0                # must stay 0.0 for Chirp3
+
+# Podcast feed metadata. base_url must match where GitHub Pages serves this
+# repo, e.g. https://<your-username>.github.io/daily-brief
+podcast:
+  # Used as the podcast title in the feed AND as the program name the anchor
+  # says on air. Change it here and both follow.
+  title: "Ben News"
+  author: "Ben Summerhays"
+  # This email is published in the public RSS feed and can be scraped. It is
+  # deliberately a secondary address, not the primary one. Nothing legitimate
+  # sends mail here — it exists so podcast directories can verify ownership.
+  email: "benshays@yahoo.com"
+  description: >-
+    A weekday news brief covering AI, tech business, national politics and
+    world news, entertainment, and the San Francisco Bay Area. Length varies
+    with the news — usually 5 to 10 minutes.
+  language: "en-us"
+  base_url: "https://benshays.github.io/daily-brief"
+  category: "News"
+
+# How many episodes to keep in the feed and the episodes/ folder.
+# Older MP3s are pruned from the working tree on each run.
+retention: 14
+
+# Topics, listed in your standing order of interest. This order decides the
+# running order on an ORDINARY day; a genuinely major story is allowed to jump
+# the queue and lead regardless of which topic it came from.
+#
+# Coverage is variable: a topic with nothing significant is dropped from the
+# episode entirely rather than padded out, and a topic having a big day is
+# allowed to take more of the run time.
+#
+# `guidance` is injected verbatim into the research prompt — sharpen these
+# after a week of real output.
+topics:
+  - name: "AI"
+    guidance: >-
+      New research, tools, and product releases, plus notable industry moves
+      from OpenAI, Anthropic, Google DeepMind, Meta, and xAI. Also flag notable
+      AI-and-marketing crossover stories (new AI marketing tools, major brand
+      campaigns using AI, ad-tech shifts).
+  - name: "Business"
+    guidance: >-
+      Primarily tech business: earnings, M&A, executive moves, and
+      market-moving stories at major tech and media companies. Include other
+      business news only if broadly notable beyond tech.
+  # Politics and major world/national news are deliberately ONE topic: when the
+  # big story of the day is political, splitting them produced two overlapping
+  # sections covering the same event.
+  - name: "National Politics & World News"
+    guidance: >-
+      Top US national political news — legislation, elections, and major policy
+      developments — together with significant national or global events that
+      matter beyond politics: major disasters, geopolitical developments, wars,
+      and humanitarian crises. Keep it factual and even-handed, not
+      opinion-driven. Cover each story once; don't split a political story into
+      separate political and world angles.
+  - name: "Entertainment"
+    guidance: >-
+      Only genuinely major film/TV news, streaming industry shifts, and
+      significant awards or box-office stories. This topic is frequently quiet
+      — skip minor gossip, routine casting news, and small celebrity items
+      rather than reaching for filler.
+  - name: "San Francisco / Bay Area"
+    guidance: >-
+      What's big locally today: city politics, notable events, and major local
+      business or community stories. Skip generic California news that isn't
+      SF/Bay Area specific.

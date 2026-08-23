@@ -1,0 +1,63 @@
+name: daily-brief
+
+on:
+  schedule:
+    # Weekdays only (Mon-Fri). 12:00 UTC ≈ 5:00 AM Pacific (PDT) / 4:00 AM (PST).
+    # GitHub cron is UTC and does NOT follow DST — adjust here twice a year if
+    # you care about the hour. The day-of-week field is evaluated in UTC too;
+    # at 12:00 UTC the UTC weekday still matches the Pacific weekday.
+    - cron: "0 12 * * 1-5"
+  workflow_dispatch: {}        # manual "Run workflow" button for testing
+
+# Avoid overlapping runs if a previous one is still going.
+concurrency:
+  group: daily-brief
+  cancel-in-progress: false
+
+permissions:
+  contents: write              # allow the job to commit episodes + feed
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Write Google credentials
+        env:
+          GCP_TTS_KEY: ${{ secrets.GCP_TTS_KEY }}
+        run: printf '%s' "$GCP_TTS_KEY" > "$HOME/gcp-key.json"
+
+      - name: Run pipeline
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GOOGLE_APPLICATION_CREDENTIALS: /home/runner/gcp-key.json
+        run: |
+          set -e
+          python scripts/research.py
+          python scripts/write_script.py
+          python scripts/tts.py
+          python scripts/build_feed.py
+
+      - name: Commit and push
+        run: |
+          git config user.name  "brief-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add episodes script research feed.xml
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+          else
+            git commit -m "brief: $(date -u +%F)"
+            git push
+          fi

@@ -1,0 +1,6 @@
+anthropic>=0.69
+google-cloud-texttospeech>=2.16
+pydub>=0.25
+audioop-lts; python_version >= "3.13"
+PyYAML>=6.0
+feedgen>=1.0
