@@ -7,7 +7,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Sun, 23 Aug 2026 23:27:06 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 24 Aug 2026 00:01:25 +0000</lastBuildDate>
     <itunes:author>Ben Summerhays</itunes:author>
     <itunes:category text="News"/>
     <itunes:explicit>no</itunes:explicit>
@@ -15,6 +15,14 @@
       <itunes:name>Ben Summerhays</itunes:name>
       <itunes:email>benshays@yahoo.com</itunes:email>
     </itunes:owner>
+    <item>
+      <title>Ben News — August 23, 2026</title>
+      <description>Your daily brief for 2026-08-23.</description>
+      <guid isPermaLink="false">https://benshays.github.io/daily-brief/episodes/2026-08-23.mp3</guid>
+      <enclosure url="https://benshays.github.io/daily-brief/episodes/2026-08-23.mp3" length="1719981" type="audio/mpeg"/>
+      <pubDate>Sun, 23 Aug 2026 06:00:00 -0700</pubDate>
+      <itunes:duration>143</itunes:duration>
+    </item>
     <item>
       <title>Ben News — August 22, 2026</title>
       <description>Your daily brief for 2026-08-22.</description>
