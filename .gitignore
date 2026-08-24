@@ -4,3 +4,7 @@ __pycache__/
 venv/
 gcp-key.json
 .DS_Store
+
+# Per-topic research checkpoints. Transient working state that only survives a
+# run when some topic failed — never worth committing.
+research/.partial-*/

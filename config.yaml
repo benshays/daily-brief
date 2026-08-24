@@ -8,9 +8,11 @@
 model: claude-sonnet-5
 effort: medium              # low | medium | high | xhigh | max — script writing
 research_effort: low        # research is retrieval, not reasoning; low is plenty
-max_searches_per_topic: 6   # caps web_search tool calls per topic (cost control).
-                            # Below ~6 topics start hitting the cap and return
-                            # an apology instead of items — don't lower this.
+max_searches_per_topic: 8   # caps web_search tool calls per topic (cost control).
+                            # Do NOT lower this. At 4 topics silently returned an
+                            # apology instead of news; even at 6 a topic failed
+                            # live with max_uses_exceeded. 8 leaves headroom for
+                            # a topic that needs a few tries to find the story.
 
 # Stage 1 runs topics concurrently. Raise for speed, lower if you hit
 # rate limits (six search-heavy calls at once can trip tokens-per-minute).

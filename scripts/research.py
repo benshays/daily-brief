@@ -173,13 +173,26 @@ def main() -> None:
     print(f"Researching {len(topics)} topics, {workers} at a time ...", flush=True)
     started = time.monotonic()
 
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        # map() preserves input order, so sections stay in config order.
-        bodies = list(pool.map(
-            lambda pair: research_topic(client, cfg, date, tools, *pair),
-            enumerate(topics),
-        ))
+    def run_pass(indices: list[int]) -> dict[int, str]:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            done = pool.map(
+                lambda i: research_topic(client, cfg, date, tools, i, topics[i]),
+                indices,
+            )
+            return {i: body for i, body in zip(indices, done) if body is not None}
 
+    results = run_pass(list(range(len(topics))))
+
+    # Retry whatever failed, once. Search failures here are usually transient
+    # (max_uses_exceeded under concurrency), and successful topics are already
+    # checkpointed, so a retry only re-pays for the ones that actually broke.
+    missing = [i for i in range(len(topics)) if i not in results]
+    if missing:
+        print(f"Retrying {len(missing)} failed topic(s): "
+              f"{', '.join(topics[i]['name'] for i in missing)}", flush=True)
+        results.update(run_pass(missing))
+
+    bodies = [results.get(i) for i in range(len(topics))]
     failed = [t["name"] for t, b in zip(topics, bodies) if b is None]
     if len(failed) == len(topics):
         raise SystemExit("All topics failed; leaving checkpoints in place.")
